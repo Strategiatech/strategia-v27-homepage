@@ -1,6 +1,6 @@
 import { PHASE_PRODUCTION_BUILD } from 'next/constants.js'
 
-const isGithubPages = process.env.GITHUB_PAGES === 'true'
+const isStaticExport = process.env.STATIC_EXPORT === 'true' || process.env.GITHUB_PAGES === 'true'
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 // Public API targets that every production build must inline. There is no
@@ -14,21 +14,21 @@ function assertRequiredPublicEnv() {
   if (missing.length > 0) {
     throw new Error(
       `Missing required public env var(s): ${missing.join(', ')}. ` +
-        'Set them in the build environment (see .github/workflows/deploy-pages.yml or the Dockerfile build args).'
+        'Set them in the build environment (see .github/workflows/deploy-azure.yml or the Dockerfile build args).'
     )
   }
 }
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: isGithubPages ? 'export' : 'standalone',
-  ...(isGithubPages && basePath
+  output: isStaticExport ? 'export' : 'standalone',
+  ...(isStaticExport && basePath
     ? {
         basePath,
         assetPrefix: basePath,
       }
     : {}),
-  ...(isGithubPages
+  ...(isStaticExport
     ? {
         images: { unoptimized: true },
         trailingSlash: true,
